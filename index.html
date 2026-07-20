@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Repair or Replace?</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #0d1117;
+      color: #c9d1d9;
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', system-ui, sans-serif;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      padding: 40px 16px;
+    }
+    h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      color: #f0f6fc;
+      margin-bottom: 8px;
+      text-align: center;
+    }
+    .subtitle {
+      color: #8b949e;
+      text-align: center;
+      margin-bottom: 36px;
+      font-size: 0.95rem;
+    }
+    .card {
+      background: #161b22;
+      border: 1px solid #30363d;
+      border-radius: 12px;
+      padding: 28px;
+      width: 100%;
+      max-width: 520px;
+      margin-bottom: 24px;
+    }
+    label {
+      display: block;
+      font-size: 0.85rem;
+      color: #8b949e;
+      margin-bottom: 6px;
+      font-weight: 500;
+      letter-spacing: 0.03em;
+    }
+    .field { margin-bottom: 18px; }
+    select, input[type="number"] {
+      width: 100%;
+      background: #0d1117;
+      border: 1px solid #30363d;
+      border-radius: 8px;
+      color: #c9d1d9;
+      font-size: 0.95rem;
+      padding: 10px 12px;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    select:focus, input[type="number"]:focus {
+      border-color: #58a6ff;
+    }
+    .row { display: flex; gap: 14px; }
+    .row .field { flex: 1; }
+    .hint { font-size: 0.78rem; color: #6e7681; margin-top: 5px; }
+    button {
+      width: 100%;
+      background: #1f6feb;
+      color: #fff;
+      border: none;
+      border-radius: 8px;
+      font-size: 1rem;
+      font-weight: 600;
+      padding: 12px;
+      cursor: pointer;
+      transition: background 0.2s;
+    }
+    button:hover { background: #388bfd; }
+    #result { display: none; }
+    .verdict {
+      font-size: 1.6rem;
+      font-weight: 800;
+      text-align: center;
+      margin-bottom: 14px;
+    }
+    .verdict.repair { color: #3fb950; }
+    .verdict.replace { color: #f85149; }
+    .verdict.borderline { color: #d29922; }
+    .score-bar-wrap {
+      background: #0d1117;
+      border-radius: 99px;
+      height: 14px;
+      overflow: hidden;
+      margin-bottom: 20px;
+    }
+    .score-bar {
+      height: 100%;
+      border-radius: 99px;
+      transition: width 0.5s ease;
+    }
+    .score-bar.repair { background: #3fb950; }
+    .score-bar.replace { background: #f85149; }
+    .score-bar.borderline { background: #d29922; }
+    .reasons {
+      border-top: 1px solid #21262d;
+      padding-top: 16px;
+      margin-top: 4px;
+    }
+    .reasons h3 {
+      font-size: 0.82rem;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: #8b949e;
+      margin-bottom: 10px;
+    }
+    .reason-item {
+      display: flex;
+      gap: 8px;
+      align-items: flex-start;
+      margin-bottom: 8px;
+      font-size: 0.92rem;
+      color: #c9d1d9;
+    }
+    .dot { font-size: 1.1rem; line-height: 1.4; flex-shrink: 0; }
+    .thumb {
+      font-size: 3rem;
+      text-align: center;
+      margin-bottom: 8px;
+    }
+    .stats-row {
+      display: flex;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .stat-box {
+      flex: 1;
+      background: #0d1117;
+      border: 1px solid #21262d;
+      border-radius: 8px;
+      padding: 10px 12px;
+      text-align: center;
+    }
+    .stat-val { font-size: 1.1rem; font-weight: 700; color: #f0f6fc; }
+    .stat-lbl { font-size: 0.73rem; color: #8b949e; margin-top: 2px; }
+    footer {
+      color: #484f58;
+      font-size: 0.78rem;
+      margin-top: 12px;
+      text-align: center;
+    }
+    .reset-btn {
+      margin-top: 14px;
+      background: #21262d;
+      color: #c9d1d9;
+      border: 1px solid #30363d;
+    }
+    .reset-btn:hover { background: #30363d; }
+    .source-note {
+      font-size: 0.76rem;
+      color: #6e7681;
+      text-align: center;
+      margin-top: 10px;
+    }
+  </style>
+</head>
+<body>
+
+<h1>🔧 Repair or Replace?</h1>
+<p class="subtitle">Enter your appliance info → get a data-backed fix-or-buy decision</p>
+
+<div class="card" id="form-card">
+  <div class="field">
+    <label>Appliance type</label>
+    <select id="appliance">
+      <option value="">— Select appliance —</option>
+      <option value="refrigerator">Refrigerator</option>
+      <option value="washer">Washing Machine</option>
+      <option value="dryer">Dryer</option>
+      <option value="dishwasher">Dishwasher</option>
+      <option value="oven">Oven / Range</option>
+      <option value="microwave">Microwave</option>
+      <option value="hvac">HVAC / Central AC</option>
+      <option value="water_heater">Water Heater</option>
+      <option value="freezer">Freezer</option>
+      <option value="garbage_disposal">Garbage Disposal</option>
+      <option value="dehumidifier">Dehumidifier / Air Purifier</option>
+      <option value="tv">TV</option>
+      <option value="laptop">Laptop / Computer</option>
+      <option value="phone">Smartphone</option>
+    </select>
+  </div>
+
+  <div class="row">
+    <div class="field">
+      <label>Appliance age (years)</label>
+      <input type="number" id="age" min="0" max="50" placeholder="e.g. 7" />
+    </div>
+    <div class="field">
+      <label>Expected lifespan (years)</label>
+      <input type="number" id="lifespan" min="1" max="50" placeholder="auto-fill" />
+      <p class="hint">Leave blank to use typical lifespan</p>
+    </div>
+  </div>
+
+  <div class="row">
+    <div class="field">
+      <label>Repair cost ($)</label>
+      <input type="number" id="repair_cost" min="0" placeholder="e.g. 350" />
+    </div>
+    <div class="field">
+      <label>Replacement cost ($)</label>
+      <input type="number" id="replace_cost" min="0" placeholder="e.g. 1200" />
+    </div>
+  </div>
+
+  <div class="field">
+    <label>Condition after repair</label>
+    <select id="condition">
+      <option value="good">Fully fixed — should last years</option>
+      <option value="fair">Mostly fixed — another issue likely in 1-2 yr</option>
+      <option value="poor">Bandaid fix — probably breaks again soon</option>
+    </select>
+  </div>
+
+  <div class="field">
+    <label>How often do you use it?</label>
+    <select id="usage">
+      <option value="daily">Daily</option>
+      <option value="frequent">Several times a week</option>
+      <option value="occasional">Occasionally</option>
+    </select>
+  </div>
+
+  <button onclick="calculate()">Get Decision →</button>
+</div>
+
+<div class="card" id="result">
+  <div class="thumb" id="thumb"></div>
+  <div class="verdict" id="verdict-text"></div>
+  <div class="score-bar-wrap">
+    <div class="score-bar" id="score-bar"></div>
+  </div>
+  <div class="stats-row" id="stats-row"></div>
+  <div class="reasons" id="reasons"></div>
+  <p class="source-note" id="source-note"></p>
+  <button class="reset-btn" onclick="reset()">← Try another appliance</button>
+</div>
+
+<footer>No data sent anywhere. Runs entirely in your browser.</footer>
+
+<script>
+// Typical lifespans in years (Consumer Reports + NAHB averages)
+const LIFESPANS = {
+  refrigerator: 13,
+  washer: 10,
+  dryer: 13,
+  dishwasher: 9,
+  oven: 15,
+  microwave: 9,
+  hvac: 15,
+  water_heater: 12,
+  freezer: 11,
+  garbage_disposal: 10,
+  dehumidifier: 8,
+  tv: 7,
+  laptop: 5,
+  phone: 3,
+};
+
+// Typical new cost ranges (mid-tier, 2024)
+const NEW_COSTS = {
+  refrigerator: [800, 1400],
+  washer: [600, 1100],
+  dryer: [600, 1000],
+  dishwasher: [500, 900],
+  oven: [700, 1400],
+  microwave: [150, 400],
+  hvac: [3500, 7000],
+  water_heater: [600, 1500],
+  freezer: [400, 900],
+  garbage_disposal: [150, 350],
+  dehumidifier: [150, 400],
+  tv: [300, 1200],
+  laptop: [700, 1800],
+  phone: [400, 1100],
+};
+
+function calculate() {
+  const appliance = document.getElementById('appliance').value;
+  const age = parseFloat(document.getElementById('age').value);
+  const repairCost = parseFloat(document.getElementById('repair_cost').value);
+  const replaceCost = parseFloat(document.getElementById('replace_cost').value);
+  const condition = document.getElementById('condition').value;
+  const usage = document.getElementById('usage').value;
+  let lifespan = parseFloat(document.getElementById('lifespan').value);
+
+  if (!appliance) { alert('Please select an appliance.'); return; }
+  if (isNaN(age) || age < 0) { alert('Please enter the appliance age.'); return; }
+  if (isNaN(repairCost) || repairCost < 0) { alert('Please enter the repair cost.'); return; }
+  if (isNaN(replaceCost) || replaceCost <= 0) { alert('Please enter the replacement cost.'); return; }
+  if (isNaN(lifespan) || lifespan <= 0) {
+    lifespan = LIFESPANS[appliance] || 10;
+    document.getElementById('lifespan').value = lifespan;
+  }
+
+  const agePercent = age / lifespan; // 0 to 1+
+  const repairRatio = repairCost / replaceCost; // "50% rule"
+
+  // Base score: 0 = definitely repair, 100 = definitely replace
+  let score = 0;
+
+  // Factor 1: 50% rule — if repair > 50% of replacement, lean replace
+  // Extended: repair > 30% + old appliance, strong signal
+  score += repairRatio * 50;
+
+  // Factor 2: Age relative to lifespan
+  // If > 75% through lifespan, add weight toward replace
+  if (agePercent > 0.5) score += (agePercent - 0.5) * 40;
+  if (agePercent > 1.0) score += 20; // past expected lifespan
+
+  // Factor 3: Condition after repair
+  if (condition === 'poor') score += 20;
+  else if (condition === 'fair') score += 8;
+
+  // Factor 4: Usage intensity
+  if (usage === 'daily') score -= 5; // high use → repair sooner to recover value
+  if (usage === 'occasional') score += 10; // low use → maybe replace with budget option
+
+  score = Math.max(0, Math.min(100, score));
+
+  // Verdict
+  let verdictClass, verdictText, thumb, verdictSub;
+  if (score < 35) {
+    verdictClass = 'repair';
+    verdictText = 'Repair It';
+    thumb = '🛠️';
+    verdictSub = 'The numbers favor fixing it.';
+  } else if (score < 60) {
+    verdictClass = 'borderline';
+    verdictText = 'Borderline — Your Call';
+    thumb = '⚖️';
+    verdictSub = 'Close call. Use the reasons below to decide.';
+  } else {
+    verdictClass = 'replace';
+    verdictText = 'Replace It';
+    thumb = '🛒';
+    verdictSub = 'The numbers favor buying new.';
+  }
+
+  // Remaining life if repaired
+  const remainingYears = Math.max(0, lifespan - age);
+  const costPerRemainingYearRepair = remainingYears > 0 ? (repairCost / remainingYears).toFixed(0) : '∞';
+  const annualizedNew = (replaceCost / lifespan).toFixed(0);
+
+  // Reasons
+  const reasons = [];
+  if (repairRatio >= 0.5) {
+    reasons.push({ dot: '🔴', text: `Repair cost is ${Math.round(repairRatio * 100)}% of replacement — above the 50% rule threshold` });
+  } else if (repairRatio >= 0.3) {
+    reasons.push({ dot: '🟡', text: `Repair is ${Math.round(repairRatio * 100)}% of replacement cost — approaching the 50% rule` });
+  } else {
+    reasons.push({ dot: '🟢', text: `Repair is only ${Math.round(repairRatio * 100)}% of replacement cost — well below the 50% rule` });
+  }
+
+  if (agePercent > 1.0) {
+    reasons.push({ dot: '🔴', text: `At ${age} years, it's past its typical ${lifespan}-year lifespan` });
+  } else if (agePercent > 0.75) {
+    reasons.push({ dot: '🟡', text: `At ${age} years, it's in the last quarter of its typical ${lifespan}-year life` });
+  } else {
+    reasons.push({ dot: '🟢', text: `At ${age} years, it still has ~${Math.round(remainingYears)} years of expected life left` });
+  }
+
+  if (condition === 'poor') {
+    reasons.push({ dot: '🔴', text: `A bandaid fix means you'll likely pay again soon — that doubles the real repair cost` });
+  } else if (condition === 'fair') {
+    reasons.push({ dot: '🟡', text: `Another issue likely within 1-2 years — factor that into the total repair outlay` });
+  } else {
+    reasons.push({ dot: '🟢', text: `A solid repair means you recover full value from the remaining lifespan` });
+  }
+
+  if (remainingYears > 0) {
+    reasons.push({ dot: '💡', text: `Cost to repair spread over remaining life: ~$${costPerRemainingYearRepair}/yr vs $${annualizedNew}/yr for new` });
+  }
+
+  const [newLow, newHigh] = NEW_COSTS[appliance] || [0, 0];
+  if (newLow && replaceCost < newLow) {
+    reasons.push({ dot: '💡', text: `Your replacement quote ($${replaceCost}) is below typical range ($${newLow}–$${newHigh}) — make sure it's apples-to-apples` });
+  } else if (newHigh && replaceCost > newHigh * 1.3) {
+    reasons.push({ dot: '💡', text: `Your replacement quote ($${replaceCost}) seems high vs typical range ($${newLow}–$${newHigh}) — shop around` });
+  }
+
+  // Render
+  document.getElementById('thumb').textContent = thumb;
+  const vt = document.getElementById('verdict-text');
+  vt.textContent = verdictText;
+  vt.className = `verdict ${verdictClass}`;
+  vt.title = verdictSub;
+
+  const bar = document.getElementById('score-bar');
+  bar.style.width = score + '%';
+  bar.className = `score-bar ${verdictClass}`;
+
+  // Stats
+  const stats = document.getElementById('stats-row');
+  stats.innerHTML = `
+    <div class="stat-box">
+      <div class="stat-val">${Math.round(repairRatio * 100)}%</div>
+      <div class="stat-lbl">of replace cost</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-val">${Math.round(agePercent * 100)}%</div>
+      <div class="stat-lbl">through lifespan</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-val">~${remainingYears}yr</div>
+      <div class="stat-lbl">life remaining</div>
+    </div>
+    <div class="stat-box">
+      <div class="stat-val">$${costPerRemainingYearRepair}</div>
+      <div class="stat-lbl">repair $/yr left</div>
+    </div>
+  `;
+
+  // Reasons
+  const reasonsEl = document.getElementById('reasons');
+  reasonsEl.innerHTML = `<h3>Why this verdict</h3>` +
+    reasons.map(r => `<div class="reason-item"><span class="dot">${r.dot}</span><span>${r.text}</span></div>`).join('');
+
+  document.getElementById('source-note').textContent =
+    `Lifespan data: Consumer Reports + NAHB. Decision model: 50% rule + age weighting + repair condition.`;
+
+  document.getElementById('form-card').style.display = 'none';
+  document.getElementById('result').style.display = 'block';
+}
+
+function reset() {
+  document.getElementById('form-card').style.display = 'block';
+  document.getElementById('result').style.display = 'none';
+}
+</script>
+</body>
+</html>
