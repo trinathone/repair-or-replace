@@ -1,3 +1,15 @@
+<div align="center">
+
+<img src="https://capsule-render.vercel.app/api?type=waving&color=gradient&customColorList=6,11,20&height=180&section=header&text=REPAIR-OR-REPLACE&fontSize=36&fontColor=fff&animation=twinkling&fontAlignY=32&desc=Data-backed%20fix-or-buy%20decision.%20No%20server%2C%20single%20HTML%20file.&descAlignY=55&descSize=14"/>
+
+[![Live Demo](https://img.shields.io/badge/▶_Live_Demo-Visit_Now-6366f1?style=for-the-badge&logoColor=white)](https://repair-or-replace.vercel.app)
+[![GitHub Stars](https://img.shields.io/github/stars/trinathone/repair-or-replace?style=for-the-badge&color=f59e0b)](https://github.com/trinathone/repair-or-replace)
+[![License](https://img.shields.io/badge/license-MIT-22c55e?style=for-the-badge)](LICENSE)
+
+</div>
+
+---
+
 # Repair or Replace?
 
 Ever stared at a broken appliance and wondered: is it worth fixing, or am I just throwing money at a dying machine?
